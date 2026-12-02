@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "rpt_laneway_sales",
+    "description": "Laneway daily sales"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a7e2d5c3-8b1f-4c6a-9e4d-5b2a8f1c7e80"
+  }
+}

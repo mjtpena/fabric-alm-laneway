@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_02_build_sales",
+    "description": "Aggregate orders to sales_daily"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d2b7a9c4-6e1f-4a8d-9c5b-3f7e1a2d6b40"
+  }
+}

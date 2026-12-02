@@ -1,0 +1,32 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/variableLibrary/definition/variables/1.0.0/schema.json",
+  "variables": [
+    {
+      "name": "env_label",
+      "note": "Shown on the report so you can see which environment produced the data",
+      "type": "String",
+      "value": "DEV"
+    },
+    {
+      "name": "order_days",
+      "note": "Days of synthetic orders to generate",
+      "type": "Integer",
+      "value": 14
+    },
+    {
+      "name": "stores_in_scope",
+      "type": "String",
+      "value": "Fitzroy,Carlton"
+    },
+    {
+      "name": "seed",
+      "type": "Integer",
+      "value": 42
+    },
+    {
+      "name": "alert_channel",
+      "type": "String",
+      "value": "#laneway-dev"
+    }
+  ]
+}

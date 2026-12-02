@@ -1,0 +1,19 @@
+# fabric-cicd deployment config: one file, every environment.
+# Workspace IDs are identifiers, not secrets. Auth comes from the pipeline's federated identity.
+core:
+  workspace_id:
+    dev: 3ef3500d-5fe6-4881-9204-2e7fcb92e615    # Laneway [DEV]  - Git-connected, developers work here
+    test: b1496c0d-894c-4f26-8a7a-1be4c4d48351   # Laneway [TEST] - deployed by CI only
+    prod: c9c64067-db7a-44e2-8b88-86f6ce2599e4   # Laneway [PROD] - deployed by CI only, after approval
+  repository_directory: "../workspace"
+  parameter: "parameter.yml"
+
+publish:
+  skip:
+    dev: true      # DEV is fed by Fabric Git sync, never by the pipeline
+
+unpublish:
+  skip:
+    dev: true
+    test: false    # items deleted from Git are removed from TEST/PROD (Deployment Pipelines never do this)
+    prod: false

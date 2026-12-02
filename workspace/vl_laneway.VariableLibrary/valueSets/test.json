@@ -1,0 +1,22 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/variableLibrary/definition/valueSet/1.0.0/schema.json",
+  "name": "test",
+  "variableOverrides": [
+    {
+      "name": "env_label",
+      "value": "TEST"
+    },
+    {
+      "name": "order_days",
+      "value": 30
+    },
+    {
+      "name": "stores_in_scope",
+      "value": "Fitzroy,Carlton,Collingwood,Brunswick"
+    },
+    {
+      "name": "alert_channel",
+      "value": "#laneway-test"
+    }
+  ]
+}

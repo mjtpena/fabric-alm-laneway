@@ -1,0 +1,26 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/variableLibrary/definition/valueSet/1.0.0/schema.json",
+  "name": "prod",
+  "variableOverrides": [
+    {
+      "name": "env_label",
+      "value": "PROD"
+    },
+    {
+      "name": "order_days",
+      "value": 90
+    },
+    {
+      "name": "stores_in_scope",
+      "value": "Fitzroy,Carlton,Collingwood,Brunswick,Southbank,Richmond"
+    },
+    {
+      "name": "seed",
+      "value": 7
+    },
+    {
+      "name": "alert_channel",
+      "value": "#laneway-ops"
+    }
+  ]
+}

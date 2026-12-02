@@ -1,0 +1,11 @@
+# parameter.yml: per-environment replacements fabric-cicd applies at deploy time.
+# Rule of thumb: anything that differs between environments lives in the
+# variable library (values) or here (references). Never in the item itself.
+
+key_value_replace:
+  # Schedules travel through Git now (.schedules). Only PROD runs on a timer.
+  - find_key: $.schedules[?(@.jobType=="Execute")].enabled
+    replace_value:
+      test: false
+      prod: true
+    item_type: DataPipeline

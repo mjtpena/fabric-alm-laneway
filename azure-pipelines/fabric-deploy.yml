@@ -1,0 +1,71 @@
+# Azure DevOps equivalent of .github/workflows/deploy.yml.
+# Same scripts, same config; ADO decides when and as whom.
+# Auth: workload identity federation service connection 'sc-fabric-alm' (no secret).
+
+trigger:
+  branches:
+    include: [main]
+  paths:
+    include: [workspace/*, deploy/*]
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  serviceConnection: sc-fabric-alm
+
+stages:
+  - stage: Test
+    displayName: Deploy to TEST
+    jobs:
+      - deployment: deploy_test
+        displayName: fabric-cicd -> Laneway [TEST]
+        environment: laneway-test
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - task: UsePythonVersion@0
+                  inputs: { versionSpec: "3.12" }
+                - script: pip install -r requirements.txt
+                  displayName: Install fabric-cicd
+                - task: AzureCLI@2
+                  displayName: Publish, verify, load, smoke test
+                  inputs:
+                    azureSubscription: $(serviceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -e
+                      python deploy/deploy.py --env test
+                      python scripts/verify_bindings.py --env test
+                      python scripts/post_deploy.py --env test
+
+  - stage: Prod
+    displayName: Deploy to PROD
+    dependsOn: Test
+    jobs:
+      - deployment: deploy_prod
+        displayName: fabric-cicd -> Laneway [PROD]
+        environment: laneway-prod   # approval check configured on the environment
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - task: UsePythonVersion@0
+                  inputs: { versionSpec: "3.12" }
+                - script: pip install -r requirements.txt
+                  displayName: Install fabric-cicd
+                - task: AzureCLI@2
+                  displayName: Publish, verify, load, smoke test
+                  inputs:
+                    azureSubscription: $(serviceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -e
+                      python deploy/deploy.py --env prod
+                      python scripts/verify_bindings.py --env prod
+                      python scripts/post_deploy.py --env prod

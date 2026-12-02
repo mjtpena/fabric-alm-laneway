@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "sm_laneway_sales",
+    "description": "Direct Lake model over sales_daily"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "b9c4e2a1-7d3f-4b8e-a5c9-2e6d1f8b3a70"
+  }
+}

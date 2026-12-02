@@ -1,0 +1,78 @@
+table sales_daily
+	lineageTag: 8a3f1c6d-2e9b-4d7a-b5c8-1f4e7a2d9c22
+	sourceLineageTag: [dbo].[sales_daily]
+
+	measure 'Total Revenue' = SUM(sales_daily[revenue])
+		formatString: \$#,0
+		lineageTag: 1c7e4a9d-5b2f-4e8c-a3d6-9f1b8e2c7a33
+
+	measure 'Cups Sold' = SUM(sales_daily[cups])
+		formatString: #,0
+		lineageTag: 2d8f5b1e-6c3a-4f9d-b4e7-1a2c9f3d8b44
+
+	measure 'Data Environment' = COALESCE(MAX(sales_daily[env_label]), "no data")
+		lineageTag: 3e9a6c2f-7d4b-4a1e-85f8-2b3d1a4e9c55
+
+	column sale_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 4f0b7d3a-8e5c-4b2f-96a9-3c4e2b5f0d60
+		sourceLineageTag: sale_date
+		summarizeBy: none
+		sourceColumn: sale_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column store
+		dataType: string
+		lineageTag: 4f0b7d3a-8e5c-4b2f-96a9-3c4e2b5f0d61
+		sourceLineageTag: store
+		summarizeBy: none
+		sourceColumn: store
+
+		annotation SummarizationSetBy = Automatic
+
+	column product
+		dataType: string
+		lineageTag: 4f0b7d3a-8e5c-4b2f-96a9-3c4e2b5f0d62
+		sourceLineageTag: product
+		summarizeBy: none
+		sourceColumn: product
+
+		annotation SummarizationSetBy = Automatic
+
+	column cups
+		dataType: int64
+		formatString: 0
+		lineageTag: 4f0b7d3a-8e5c-4b2f-96a9-3c4e2b5f0d63
+		sourceLineageTag: cups
+		summarizeBy: sum
+		sourceColumn: cups
+
+		annotation SummarizationSetBy = Automatic
+
+	column revenue
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 4f0b7d3a-8e5c-4b2f-96a9-3c4e2b5f0d64
+		sourceLineageTag: revenue
+		summarizeBy: sum
+		sourceColumn: revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column env_label
+		dataType: string
+		lineageTag: 4f0b7d3a-8e5c-4b2f-96a9-3c4e2b5f0d65
+		sourceLineageTag: env_label
+		summarizeBy: none
+		sourceColumn: env_label
+
+		annotation SummarizationSetBy = Automatic
+
+	partition sales_daily = entity
+		mode: directLake
+		source
+			entityName: sales_daily
+			schemaName: dbo
+			expressionSource: DatabaseQuery
