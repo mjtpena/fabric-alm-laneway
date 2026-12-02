@@ -28,8 +28,12 @@ stages:
                 - checkout: self
                 - task: UsePythonVersion@0
                   inputs: { versionSpec: "3.12" }
-                - script: pip install -r requirements.txt
-                  displayName: Install fabric-cicd
+                - script: |
+                    curl -sSL -o /tmp/ms.deb https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/packages-microsoft-prod.deb
+                    sudo dpkg -i /tmp/ms.deb && sudo apt-get update -qq
+                    sudo ACCEPT_EULA=Y apt-get install -y -qq msodbcsql18 > /dev/null
+                    pip install -r requirements.txt
+                  displayName: Install ODBC Driver 18 and fabric-cicd
                 - task: AzureCLI@2
                   displayName: Publish, verify, load, smoke test
                   inputs:
@@ -56,8 +60,12 @@ stages:
                 - checkout: self
                 - task: UsePythonVersion@0
                   inputs: { versionSpec: "3.12" }
-                - script: pip install -r requirements.txt
-                  displayName: Install fabric-cicd
+                - script: |
+                    curl -sSL -o /tmp/ms.deb https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/packages-microsoft-prod.deb
+                    sudo dpkg -i /tmp/ms.deb && sudo apt-get update -qq
+                    sudo ACCEPT_EULA=Y apt-get install -y -qq msodbcsql18 > /dev/null
+                    pip install -r requirements.txt
+                  displayName: Install ODBC Driver 18 and fabric-cicd
                 - task: AzureCLI@2
                   displayName: Publish, verify, load, smoke test
                   inputs:

@@ -25,6 +25,11 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      - name: Install ODBC Driver 18 (for the SQL endpoint smoke test)
+        run: |
+          curl -sSL -o /tmp/ms.deb https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/packages-microsoft-prod.deb
+          sudo dpkg -i /tmp/ms.deb && sudo apt-get update -qq
+          sudo ACCEPT_EULA=Y apt-get install -y -qq msodbcsql18 > /dev/null
       - run: pip install -r requirements.txt
       - name: Sign in as sp-fabric-alm-demo (OIDC)
         uses: azure/login@v2
@@ -48,6 +53,11 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      - name: Install ODBC Driver 18 (for the SQL endpoint smoke test)
+        run: |
+          curl -sSL -o /tmp/ms.deb https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/packages-microsoft-prod.deb
+          sudo dpkg -i /tmp/ms.deb && sudo apt-get update -qq
+          sudo ACCEPT_EULA=Y apt-get install -y -qq msodbcsql18 > /dev/null
       - run: pip install -r requirements.txt
       - name: Sign in as sp-fabric-alm-demo (OIDC)
         uses: azure/login@v2
