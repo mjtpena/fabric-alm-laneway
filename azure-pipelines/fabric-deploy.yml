@@ -45,6 +45,7 @@ stages:
                       python deploy/deploy.py --env test
                       python scripts/verify_bindings.py --env test
                       python scripts/post_deploy.py --env test
+                      python scripts/smoke_test.py --env test
 
   - stage: Prod
     displayName: Deploy to PROD
@@ -77,3 +78,4 @@ stages:
                       python deploy/deploy.py --env prod
                       python scripts/verify_bindings.py --env prod
                       python scripts/post_deploy.py --env prod
+                      python scripts/smoke_test.py --env prod
