@@ -19,6 +19,7 @@ against the Fabric feature summary and the fabric-cicd changelog.
 | 8 | Workspace settings, permissions, Spark pools, capacity assignment are not in Git | Environments drift | Out of scope for item deployment; manage with Fabric REST/Terraform separately and keep the list in this file | Fabric workspace-as-code is supported | Quarterly |
 | 9 | REST export (getDefinition) is not the Git format: zero logical ids, real GUIDs in pipeline references | Exporting with the API and committing creates a repo that can't be promoted | Only Fabric Git sync writes to `workspace/`; scripts never commit exported definitions | Export API returns logical ids | On change |
 | 10 | Semantic model `executeQueries` refuses service principals on SSO models; Direct Lake uses SSO by default | CI can't DAX-test the model it just deployed | `scripts/post_deploy.py` smoke-tests through the SQL analytics endpoint (T-SQL with the pipeline's token); DAX check runs only when a user deploys | executeQueries supports service principals on Direct Lake / SSO models, or a fixed-identity connection is bound at deploy | Monthly |
+| 11 | SQL analytics endpoint metadata lags freshly written Delta tables | Direct Lake refresh right after a load fails: "source Delta table does not exist" | `scripts/post_deploy.py` calls the endpoint's `refreshMetadata` API, then reframes with one retry | Endpoint sync becomes synchronous with the write, or framing triggers it | Quarterly |
 
 ## Rules for adding a workaround
 

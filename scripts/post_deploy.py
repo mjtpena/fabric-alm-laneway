@@ -35,17 +35,34 @@ if not args.skip_load:
         print(f"::error::pl_daily_load {job['status']}: {job.get('failureReason')}")
         sys.exit(1)
 
-# 2. Reframe the Direct Lake model so it sees the new Delta versions.
-sm = f.item(ws, "sm_laneway_sales", "SemanticModel")
-st, _, body = f.call("POST", f"{f.PBI}/groups/{ws}/datasets/{sm['id']}/refreshes", {"type": "full"}, scope=PBI_SCOPE)
-print(f"sm_laneway_sales refresh requested: {st}")
-for _ in range(30):
-    time.sleep(10)
-    hist = f.call("GET", f"{f.PBI}/groups/{ws}/datasets/{sm['id']}/refreshes?$top=1", scope=PBI_SCOPE)[2].get("value", [{}])
-    if hist and hist[0].get("status") in ("Completed", "Failed", "Disabled"):
-        break
-print(f"  refresh: {hist[0].get('status')}")
+# 2. Make the SQL analytics endpoint see the new Delta tables. Direct Lake framing reads through it,
+#    and its metadata sync lags a freshly written table (gap register #11).
+lh = next(x for x in f.lakehouses(ws) if x["displayName"] == "lh_laneway")
+sql_id = lh["properties"]["sqlEndpointProperties"]["id"]
+st, h, _ = f.call("POST", f"{f.FABRIC}/workspaces/{ws}/sqlEndpoints/{sql_id}/refreshMetadata", {})
+if st == 202:
+    f.wait_lro(h)
+print(f"SQL endpoint metadata refreshed ({st})")
 
-if hist and hist[0].get("status") != "Completed":
-    print(f"::error::semantic model refresh {hist[0].get('status')}")
+# 3. Reframe the Direct Lake model so it sees the new Delta versions (one retry for sync lag).
+sm = f.item(ws, "sm_laneway_sales", "SemanticModel")
+for attempt in (1, 2):
+    st, _, body = f.call("POST", f"{f.PBI}/groups/{ws}/datasets/{sm['id']}/refreshes", {"type": "full"}, scope=PBI_SCOPE)
+    print(f"sm_laneway_sales refresh requested: {st}")
+    status = None
+    for _ in range(30):
+        time.sleep(10)
+        hist = f.call("GET", f"{f.PBI}/groups/{ws}/datasets/{sm['id']}/refreshes?$top=1", scope=PBI_SCOPE)[2].get("value", [{}])
+        status = hist[0].get("status") if hist else None
+        if status in ("Completed", "Failed", "Disabled"):
+            break
+    print(f"  refresh: {status}")
+    if status == "Completed":
+        break
+    if attempt == 1:
+        print("  retrying in 30 s (SQL endpoint sync lag)")
+        time.sleep(30)
+
+if status != "Completed":
+    print(f"::error::semantic model refresh {status}: {(hist[0].get('serviceExceptionJson') or '')[:300]}")
     sys.exit(1)
