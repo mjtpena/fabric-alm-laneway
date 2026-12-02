@@ -76,6 +76,24 @@ def lakehouses(ws: str) -> list[dict]:
     return call("GET", f"{FABRIC}/workspaces/{ws}/lakehouses")[2].get("value", [])
 
 
+def sql_query(server: str, database: str, query: str):
+    """Run one T-SQL query against a Fabric SQL endpoint with an Entra token (ODBC Driver 18)."""
+    import struct
+
+    import pyodbc
+
+    raw = _token("https://database.windows.net/.default").encode("utf-16-le")
+    token = struct.pack(f"<I{len(raw)}s", len(raw), raw)
+    conn = pyodbc.connect(
+        f"Driver={{ODBC Driver 18 for SQL Server}};Server={server},1433;Database={database};Encrypt=yes;TrustServerCertificate=no",
+        attrs_before={1256: token},  # SQL_COPT_SS_ACCESS_TOKEN
+    )
+    try:
+        return conn.cursor().execute(query).fetchone()
+    finally:
+        conn.close()
+
+
 def config() -> dict:
     return yaml.safe_load((pathlib.Path(__file__).parents[1] / "deploy" / "config.yml").read_text())
 

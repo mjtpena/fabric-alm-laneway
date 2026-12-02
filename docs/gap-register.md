@@ -18,6 +18,7 @@ against the Fabric feature summary and the fabric-cicd changelog.
 | 7 | GitHub Git integration has no SPN/OIDC identity; automation needs a PAT-backed connection | Can't automate `updateFromGit` on a GitHub-connected workspace without a long-lived PAT | Only DEV is Git-connected and humans sync it; TEST/PROD are deployed by CI through the item APIs (OIDC, no secret) | Fabric supports GitHub App or OIDC for Git connections | Quarterly |
 | 8 | Workspace settings, permissions, Spark pools, capacity assignment are not in Git | Environments drift | Out of scope for item deployment; manage with Fabric REST/Terraform separately and keep the list in this file | Fabric workspace-as-code is supported | Quarterly |
 | 9 | REST export (getDefinition) is not the Git format: zero logical ids, real GUIDs in pipeline references | Exporting with the API and committing creates a repo that can't be promoted | Only Fabric Git sync writes to `workspace/`; scripts never commit exported definitions | Export API returns logical ids | On change |
+| 10 | Semantic model `executeQueries` refuses service principals on SSO models; Direct Lake uses SSO by default | CI can't DAX-test the model it just deployed | `scripts/post_deploy.py` smoke-tests through the SQL analytics endpoint (T-SQL with the pipeline's token); DAX check runs only when a user deploys | executeQueries supports service principals on Direct Lake / SSO models, or a fixed-identity connection is bound at deploy | Monthly |
 
 ## Rules for adding a workaround
 

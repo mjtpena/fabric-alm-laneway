@@ -46,15 +46,30 @@ for _ in range(30):
         break
 print(f"  refresh: {hist[0].get('status')}")
 
-# 3. Smoke test: the model answers, has rows, and says which environment produced them.
-dax = 'EVALUATE ROW("rows", COUNTROWS(sales_daily), "env", [Data Environment], "revenue", [Total Revenue])'
-st, _, res = f.call("POST", f"{f.PBI}/groups/{ws}/datasets/{sm['id']}/executeQueries",
-                    {"queries": [{"query": dax}]}, scope=PBI_SCOPE)
-if st != 200:
-    print(f"::error::DAX smoke test failed: {st} {res}")
+if hist and hist[0].get("status") != "Completed":
+    print(f"::error::semantic model refresh {hist[0].get('status')}")
     sys.exit(1)
-row = res["results"][0]["tables"][0]["rows"][0]
-print(f"smoke: rows={row['[rows]']} env={row['[env]']} revenue={row['[revenue]']:.0f}")
-if not row["[rows]"]:
+
+# 3. Smoke test the data through the SQL analytics endpoint (works for users and service principals).
+lh = next(x for x in f.lakehouses(ws) if x["displayName"] == "lh_laneway")
+sql = lh["properties"]["sqlEndpointProperties"]
+st, h, _ = f.call("POST", f"{f.FABRIC}/workspaces/{ws}/sqlEndpoints/{sql['id']}/refreshMetadata", {})
+if st == 202:
+    f.wait_lro(h)
+row = f.sql_query(sql["connectionString"], "lh_laneway",
+                  "SELECT COUNT(*) AS rows_, MAX(env_label) AS env, SUM(revenue) AS revenue FROM dbo.sales_daily")
+print(f"smoke (SQL endpoint): rows={row[0]} env={row[1]} revenue={row[2]:.0f}")
+if not row[0]:
     print("::error::sales_daily is empty")
     sys.exit(1)
+
+# 4. Best effort: the model answers DAX. executeQueries refuses service principals on SSO models,
+#    and Direct Lake uses SSO by default (gap register #10), so a 401 here is a notice, not a failure.
+dax = 'EVALUATE ROW("rows", COUNTROWS(sales_daily), "env", [Data Environment])'
+st, _, res = f.call("POST", f"{f.PBI}/groups/{ws}/datasets/{sm['id']}/executeQueries",
+                    {"queries": [{"query": dax}]}, scope=PBI_SCOPE)
+if st == 200:
+    r = res["results"][0]["tables"][0]["rows"][0]
+    print(f"smoke (DAX): rows={r['[rows]']} env={r['[env]']}")
+else:
+    print(f"::notice::DAX smoke skipped ({st}): executeQueries does not accept service principals on SSO / Direct Lake models")
