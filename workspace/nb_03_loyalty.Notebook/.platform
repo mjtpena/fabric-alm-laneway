@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_03_loyalty",
+    "description": "Loyalty candidates by store"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "9b2e4c7a-1d5f-4a8e-b3c6-7e1f2a9d4c90"
+  }
+}
