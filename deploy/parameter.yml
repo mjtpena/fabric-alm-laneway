@@ -2,37 +2,6 @@
 # Rule of thumb: anything that differs between environments lives in the
 # variable library (values) or here (references). Never in the item itself.
 
-find_replace:
-  # GAP 1 - Notebooks serialise the DEV lakehouse GUID in their META header.
-  # fabric-cicd only rewrites logical ids, so without these rules TEST writes into DEV.
-  - find_value: '#\s*META\s+"default_lakehouse":\s*"([0-9a-fA-F-]{36})"'
-    replace_value:
-      _ALL_: "$items.Lakehouse.lh_laneway.$id"
-    is_regex: "true"
-    item_type: Notebook
-  - find_value: '#\s*META\s+"default_lakehouse_workspace_id":\s*"([0-9a-fA-F-]{36})"'
-    replace_value:
-      _ALL_: "$workspace.$id"
-    is_regex: "true"
-    item_type: Notebook
-  - find_value: '"known_lakehouses":\s*\[\s*# META\s*\{\s*# META\s*"id":\s*"([0-9a-fA-F-]{36})"'
-    replace_value:
-      _ALL_: "$items.Lakehouse.lh_laneway.$id"
-    is_regex: "true"
-    item_type: Notebook
-
-  # GAP 2 - Direct Lake models don't rebind: the TMDL holds the DEV SQL endpoint host and id.
-  - find_value: 'Sql\.Database\("([^"]+)"'
-    replace_value:
-      _ALL_: "$items.Lakehouse.lh_laneway.$sqlendpoint"
-    is_regex: "true"
-    item_type: SemanticModel
-  - find_value: 'Sql\.Database\("[^"]+",\s*"([0-9a-fA-F-]{36})"\)'
-    replace_value:
-      _ALL_: "$items.Lakehouse.lh_laneway.$sqlendpointid"
-    is_regex: "true"
-    item_type: SemanticModel
-
 key_value_replace:
   # Schedules travel through Git now (.schedules). Only PROD runs on a timer.
   - find_key: $.schedules[?(@.jobType=="Execute")].enabled
