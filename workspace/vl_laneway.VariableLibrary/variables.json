@@ -15,18 +15,27 @@
     },
     {
       "name": "stores_in_scope",
+      "note": "",
       "type": "String",
       "value": "Fitzroy,Carlton"
     },
     {
       "name": "seed",
+      "note": "",
       "type": "Integer",
       "value": 42
     },
     {
       "name": "alert_channel",
+      "note": "",
       "type": "String",
       "value": "#laneway-dev"
+    },
+    {
+      "name": "revenue_target",
+      "note": "",
+      "type": "Integer",
+      "value": 30000
     }
   ]
 }

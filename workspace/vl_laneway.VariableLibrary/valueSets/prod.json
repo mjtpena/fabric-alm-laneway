@@ -21,6 +21,10 @@
     {
       "name": "alert_channel",
       "value": "#laneway-ops"
+    },
+    {
+      "name": "revenue_target",
+      "value": 45000
     }
   ]
 }
