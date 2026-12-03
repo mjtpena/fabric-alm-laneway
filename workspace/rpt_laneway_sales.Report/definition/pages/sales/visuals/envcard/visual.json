@@ -3,9 +3,9 @@
   "name": "envcard",
   "position": {
     "x": 960,
-    "y": 16,
+    "y": 8,
     "z": 1,
-    "height": 96,
+    "height": 128,
     "width": 288,
     "tabOrder": 1
   },
