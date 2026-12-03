@@ -33,7 +33,7 @@ docs/                        branching model and the gap register
 
 1. Developers branch out from **Laneway [DEV]** to a feature workspace, commit there, and open a PR.
 2. The PR check fails if any environment-specific GUID would survive `parameter.yml`.
-3. Merging to `main` deploys the same commit to **TEST**, verifies bindings before anything runs, loads data and smoke-tests.
+3. Merging to `main` deploys the same commit to **TEST**, verifies bindings after publish and before any data moves, loads data and smoke-tests. Verify does not roll back a publish: the PR check is the only gate before items change, and a PROD schedule is live from the moment it is published.
 4. A required reviewer approves the `prod` environment; the same steps run against **PROD**.
 
 Authentication is OpenID Connect from GitHub (or workload identity federation from Azure DevOps)
@@ -50,11 +50,36 @@ python scripts/post_deploy.py --env test
 python scripts/smoke_test.py --env test
 ```
 
+## Before you start
+
+- A Fabric capacity (a trial works) assigned to all three workspaces.
+- Tenant settings: **Service principals can call Fabric public APIs**, enabled for a security group that holds the deploy identity, and Git integration enabled.
+- GitHub: required reviewers on an environment need a public repository, or GitHub Team or Enterprise for a private one.
+- Python 3.12 and the Azure CLI on your laptop. The smoke test also needs **ODBC Driver 18 for SQL Server**; the workflows install it on the runner.
+
 ## Reproduce in your own tenant
 
 1. Create three workspaces and put their ids in `deploy/config.yml`.
-2. Create an app registration with federated credentials for the `test` and `prod` environments. GitHub's subject now includes immutable ids, e.g. `repo:<owner>@<owner_id>/<repo>@<repo_id>:environment:test`: run the workflow once and copy the exact subject from the `AADSTS700213` error. Add the app as Contributor on DEV, TEST and PROD (DEV is only read, by `verify_bindings.py`).
-3. Set repository variables `AZURE_CLIENT_ID` and `AZURE_TENANT_ID`; add a required reviewer on the `prod` environment.
+2. Create an app registration with federated credentials for the `test` and `prod` environments. GitHub's subject now includes immutable ids, e.g. `repo:<owner>@<owner_id>/<repo>@<repo_id>:environment:test`: run the workflow once and copy the exact subject from the `AADSTS700213` error. Give the app **Contributor on TEST and PROD and Viewer on DEV**. DEV is only read, by `verify_bindings.py`, and Viewer is what would have stopped the seeded incident: TEST's notebook could only write into DEV's lakehouse because the identity running it could. Better still, use one identity per environment; the federated subjects are already per environment.
+3. Set repository variables `AZURE_CLIENT_ID` and `AZURE_TENANT_ID`; add a required reviewer on the `prod` environment and tick **Prevent self-review**, so the person who merged can't also approve PROD.
 4. Deploy `workspace/` to your DEV workspace once (`python deploy/deploy.py --env dev` with `publish.skip.dev: false`), then connect DEV to this folder with Fabric Git integration.
+
+### Azure DevOps
+
+`azure-pipelines/fabric-deploy.yml` runs the same scripts. It expects:
+
+- an Azure Resource Manager service connection named `sc-fabric-alm`, using workload identity federation to the same app registration, scoped to a subscription (`AzureCLI@2` needs one even though Fabric doesn't);
+- two environments, `laneway-test` and `laneway-prod`, with an approval check on `laneway-prod`;
+- the repository imported into Azure Repos, or a GitHub service connection if you build from GitHub directly.
+
+The pipeline has `trigger: none`; queue it by hand or add a trigger.
+
+### Replay the incident
+
+The `demo-start` tag is the state the talk starts from: the original `parameter.yml` without the binding rules. Deploy that tag to TEST and run `pl_daily_load`, and TEST's notebook writes into DEV's lakehouse, exactly as in the talk. `main` holds the fix.
+
+### Line endings
+
+Fabric commits item files with CRLF line endings. `.gitattributes` marks `workspace/**` as `-text` so Git leaves those bytes alone; without it, clones show phantom changes and Fabric's next commit rewrites whole files.
 
 See [docs/gap-register.md](docs/gap-register.md) for every workaround and when to delete it.

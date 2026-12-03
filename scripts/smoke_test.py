@@ -25,13 +25,17 @@ if st == 202:
     f.wait_lro(h)
 try:
     row = f.sql_query(sql["connectionString"], "lh_laneway",
-                      "SELECT COUNT(*) AS rows_, MAX(env_label) AS env, SUM(revenue) AS revenue FROM dbo.sales_daily")
+                      "SELECT COUNT(*) AS rows_, MAX(env_label) AS env, SUM(revenue) AS revenue, "
+                      "COUNT(DISTINCT env_label) AS labels FROM dbo.sales_daily")
 except Exception as e:  # missing table = nothing was loaded into THIS lakehouse
     print(f"::error::sales_daily not readable in the {env.upper()} lakehouse: {str(e)[:200]}")
     sys.exit(1)
-print(f"smoke (SQL endpoint): rows={row[0]} env={row[1]} revenue={(row[2] or 0):.0f}")
+print(f"smoke (SQL endpoint): rows={row[0]} env={row[1]} labels={row[3]} revenue={(row[2] or 0):.0f}")
 if not row[0]:
     print(f"::error::sales_daily is empty in {env.upper()}")
+    sys.exit(1)
+if row[3] != 1:  # MAX() alone would pass a mix of environments
+    print(f"::error::{env.upper()} lakehouse holds rows from {row[3]} environments")
     sys.exit(1)
 if str(row[1]).lower() != env.lower():
     print(f"::error::{env.upper()} lakehouse holds data labelled {row[1]}")

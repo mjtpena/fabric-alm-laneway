@@ -20,8 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     environment: test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -32,7 +32,7 @@ jobs:
           sudo ACCEPT_EULA=Y apt-get install -y -qq msodbcsql18 > /dev/null
       - run: pip install -r requirements.txt
       - name: Sign in as sp-fabric-alm-demo (OIDC)
-        uses: azure/login@v2
+        uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
@@ -52,8 +52,8 @@ jobs:
     runs-on: ubuntu-latest
     environment: prod   # required reviewer configured on the environment
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -64,7 +64,7 @@ jobs:
           sudo ACCEPT_EULA=Y apt-get install -y -qq msodbcsql18 > /dev/null
       - run: pip install -r requirements.txt
       - name: Sign in as sp-fabric-alm-demo (OIDC)
-        uses: azure/login@v2
+        uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
