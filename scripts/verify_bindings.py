@@ -1,5 +1,8 @@
 """Post-deploy guard: fail if anything deployed to an environment still points at another environment.
 
+Needs read access to every workspace in deploy/config.yml (the pipeline identity is Contributor on
+DEV, TEST and PROD); any lookup that isn't 200 fails the step rather than passing vacuously.
+
 A green deployment only proves the items were accepted. This proves they are wired to their own
 workspace: no notebook bound to the DEV lakehouse, no Direct Lake model reading the DEV SQL endpoint,
 no pipeline calling a DEV notebook.

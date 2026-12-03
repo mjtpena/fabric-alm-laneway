@@ -54,9 +54,17 @@ def wait_lro(headers: dict) -> dict:
             return result
 
 
+def _must(st: int, body: dict, what: str) -> dict:
+    """Fail closed: a check that can't read a workspace must not report OK."""
+    if st != 200:
+        raise SystemExit(f"::error::cannot read {what} ({st}): {str(body)[:200]}")
+    return body
+
+
 def items(ws: str, item_type: str | None = None) -> list[dict]:
     q = f"?type={item_type}" if item_type else ""
-    return call("GET", f"{FABRIC}/workspaces/{ws}/items{q}")[2].get("value", [])
+    st, _, body = call("GET", f"{FABRIC}/workspaces/{ws}/items{q}")
+    return _must(st, body, f"items in workspace {ws}").get("value", [])
 
 
 def item(ws: str, name: str, item_type: str) -> dict:
@@ -68,12 +76,15 @@ def definition(ws: str, item_id: str) -> dict[str, str]:
     st, h, body = call("POST", f"{FABRIC}/workspaces/{ws}/items/{item_id}/getDefinition")
     if st == 202:
         body = wait_lro(h)
+    elif st != 200:
+        _must(st, body, f"definition of item {item_id}")
     parts = body.get("definition", {}).get("parts", [])
     return {p["path"]: base64.b64decode(p["payload"]).decode("utf-8", errors="replace") for p in parts}
 
 
 def lakehouses(ws: str) -> list[dict]:
-    return call("GET", f"{FABRIC}/workspaces/{ws}/lakehouses")[2].get("value", [])
+    st, _, body = call("GET", f"{FABRIC}/workspaces/{ws}/lakehouses")
+    return _must(st, body, f"lakehouses in workspace {ws}").get("value", [])
 
 
 def sql_query(server: str, database: str, query: str):

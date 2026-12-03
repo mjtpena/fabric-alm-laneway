@@ -22,7 +22,8 @@ deploy/
 scripts/
   check_env_references.py    PR guard: would a DEV id reach TEST/PROD?
   verify_bindings.py         post-deploy guard: does anything in TEST/PROD point elsewhere?
-  post_deploy.py             load data, reframe Direct Lake, DAX smoke test
+  post_deploy.py             load data, sync the SQL endpoint, reframe Direct Lake
+  smoke_test.py              this environment's lakehouse holds this environment's data (T-SQL)
 .github/workflows/           PR validation + deploy (TEST -> approval -> PROD)
 azure-pipelines/             the same deployment in Azure DevOps
 docs/                        branching model and the gap register
@@ -32,7 +33,7 @@ docs/                        branching model and the gap register
 
 1. Developers branch out from **Laneway [DEV]** to a feature workspace, commit there, and open a PR.
 2. The PR check fails if any environment-specific GUID would survive `parameter.yml`.
-3. Merging to `main` deploys the same commit to **TEST**, verifies bindings, loads data and smoke-tests.
+3. Merging to `main` deploys the same commit to **TEST**, verifies bindings before anything runs, loads data and smoke-tests.
 4. A required reviewer approves the `prod` environment; the same steps run against **PROD**.
 
 Authentication is OpenID Connect from GitHub (or workload identity federation from Azure DevOps)
@@ -46,12 +47,13 @@ az login
 python deploy/deploy.py --env test
 python scripts/verify_bindings.py --env test
 python scripts/post_deploy.py --env test
+python scripts/smoke_test.py --env test
 ```
 
 ## Reproduce in your own tenant
 
 1. Create three workspaces and put their ids in `deploy/config.yml`.
-2. Create an app registration with federated credentials for `repo:<you>/<repo>:environment:test` and `:environment:prod`; add it as Contributor on TEST and PROD.
+2. Create an app registration with federated credentials for the `test` and `prod` environments. GitHub's subject now includes immutable ids, e.g. `repo:<owner>@<owner_id>/<repo>@<repo_id>:environment:test`: run the workflow once and copy the exact subject from the `AADSTS700213` error. Add the app as Contributor on DEV, TEST and PROD (DEV is only read, by `verify_bindings.py`).
 3. Set repository variables `AZURE_CLIENT_ID` and `AZURE_TENANT_ID`; add a required reviewer on the `prod` environment.
 4. Deploy `workspace/` to your DEV workspace once (`python deploy/deploy.py --env dev` with `publish.skip.dev: false`), then connect DEV to this folder with Fabric Git integration.
 

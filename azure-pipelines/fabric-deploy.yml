@@ -2,11 +2,9 @@
 # Same scripts, same config; ADO decides when and as whom.
 # Auth: workload identity federation service connection 'sc-fabric-alm' (no secret).
 
-trigger:
-  branches:
-    include: [main]
-  paths:
-    include: [workspace/*, deploy/*]
+# Manual runs only: in the demo this pipeline shares TEST/PROD with GitHub Actions.
+# In a real project use: trigger: { branches: { include: [main] }, paths: { include: [workspace/*, deploy/*] } }
+trigger: none
 
 pool:
   vmImage: ubuntu-latest
