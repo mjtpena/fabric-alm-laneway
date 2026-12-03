@@ -3,3 +3,5 @@
 # Fabric Git integration commits item files with CRLF endings. Leave its bytes alone,
 # or every clone shows phantom changes and Fabric's next commit rewrites whole files.
 workspace/** -text
+*.pdf binary
+*.mp4 binary
