@@ -54,7 +54,7 @@ python scripts/smoke_test.py --env test
 
 - A Fabric capacity (a trial works) assigned to all three workspaces.
 - Tenant settings: **Service principals can call Fabric public APIs**, enabled for a security group that holds the deploy identity, and Git integration enabled.
-- GitHub: required reviewers on an environment need a public repository, or GitHub Team or Enterprise for a private one.
+- GitHub: required reviewers on an environment need a public repository, or GitHub Enterprise for a private one.
 - Python 3.12 and the Azure CLI on your laptop. The smoke test also needs **ODBC Driver 18 for SQL Server**; the workflows install it on the runner.
 
 ## Reproduce in your own tenant
